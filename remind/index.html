@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a reminder</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd23f">
+<style>
+body{margin:0;min-height:100vh;background:#ffd23f;color:#16161f;font:17px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+main{width:100%;max-width:420px;padding:32px 20px;display:flex;flex-direction:column;gap:18px;text-align:center}
+h1{margin:0;font-size:30px}
+#text{background:#fff;border-radius:16px;padding:16px;font-size:19px;white-space:pre-wrap;overflow-wrap:anywhere}
+#link{font-size:14px;overflow-wrap:anywhere}
+button{width:100%;padding:16px;border-radius:16px;border:0;background:#e63946;color:#fff;font:700 18px system-ui,sans-serif;cursor:pointer;min-height:56px}
+button:focus-visible{outline:3px solid #16161f;outline-offset:2px}
+p{margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Add a reminder</h1>
+<div id="text"></div>
+<p id="link" hidden></p>
+<button id="add">Add to Samsung Reminder</button>
+<p id="msg">Pick Reminder, then set the time and tap Save.</p>
+</main>
+<script>
+{
+// Reads ?t= (reminder text) and ?u= (optional https link). Keeps nothing.
+const q = new URLSearchParams(location.search);
+const t = (q.get("t") || "Reminder").slice(0, 300);
+const rawU = q.get("u") || "";
+const u = /^https:\/\//i.test(rawU) ? rawU : "";
+document.getElementById("text").textContent = t;
+if (u) { const l = document.getElementById("link"); l.textContent = u; l.hidden = false; }
+const msg = document.getElementById("msg");
+document.getElementById("add").addEventListener("click", async () => {
+  const data = {title: "Reminder", text: t};
+  if (u) data.url = u;
+  try {
+    if (!navigator.share) throw new Error("no share");
+    await navigator.share(data);
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    try { await navigator.clipboard.writeText(u ? t + "\n" + u : t); msg.textContent = "Copied. Open Samsung Reminder and paste it."; }
+    catch (e2) { msg.textContent = "Couldn't share or copy here. Open Samsung Reminder and type it in."; }
+  }
+});
+}
+</script>
+</body>
+</html>
