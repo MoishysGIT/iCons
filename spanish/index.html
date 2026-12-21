@@ -26,13 +26,31 @@ p{margin:0}
 <p id="msg">Tap Install to put Spanish daily on your home screen with this logo.</p>
 <button id="install" class="alt" hidden>Install</button>
 <a class="go" id="open" href="https://claude.ai/artifact/VGJGTRUoCRhW7K9BZPr1Jh">Open the app</a>
-<p style="font-size:14px">No Install button? In Chrome tap the three dots, then Add to home screen, then Install.</p>
+<section id="remind" style="display:none;flex-direction:column;gap:14px;width:100%">
+<p><b>Daily reminder.</b> Tap the button, pick <b>Reminder</b>, set your time, then Repeat: <b>Every day</b>. Save.</p>
+<button id="share" class="go">Set daily reminder</button>
+<p style="font-size:14px">Mark the reminder done after each session so tomorrow's one shows up.</p>
+</section>
+<p id="tip" style="font-size:14px">No Install button? In Chrome tap the three dots, then Add to home screen, then Install.</p>
 </main>
 <script>
 {
 const APP = "https://claude.ai/artifact/VGJGTRUoCRhW7K9BZPr1Jh";
-const standalone = matchMedia("(display-mode: standalone)").matches || new URLSearchParams(location.search).has("app");
-if (standalone) location.replace(APP);
+const q = new URLSearchParams(location.search);
+const REMIND_LINK = "https://moishysgit.github.io/iCons/spanish/?app=1";
+if (q.has("remind")) {
+  const r = document.getElementById("remind"); r.style.display = "flex";
+  for (const id of ["msg","install","open","tip"]) document.getElementById(id).style.display = "none";
+  document.getElementById("share").addEventListener("click", async () => {
+    const data = {title: "Spanish daily", text: "Spanish daily: do your 30 minutes", url: REMIND_LINK};
+    try { await navigator.share(data); }
+    catch (e) { if (e && e.name === "AbortError") return;
+      try { await navigator.clipboard.writeText(REMIND_LINK); r.querySelector("p").textContent = "Sharing isn't available here. The link is copied: open Samsung Reminder, make a new reminder, paste it, set your time and Repeat: Every day."; } catch (e2) {} }
+  });
+} else {
+  const standalone = matchMedia("(display-mode: standalone)").matches || q.has("app");
+  if (standalone) location.replace(APP);
+}
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 let ev = null;
 const btn = document.getElementById("install");
