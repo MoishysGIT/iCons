@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish daily</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffd23f">
+<style>
+body{margin:0;min-height:100vh;background:#ffd23f;color:#16161f;font:17px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+main{max-width:420px;padding:32px 20px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+img{width:128px;height:128px;border-radius:28px}
+h1{margin:0;font-size:34px}
+a,button{display:block;width:100%;padding:16px;border-radius:16px;font:700 18px system-ui,sans-serif;text-decoration:none;text-align:center;border:0;cursor:pointer}
+.go{background:#e63946;color:#fff}
+.alt{background:#16161f;color:#fff}
+p{margin:0}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-512.png" alt="Spanish daily logo">
+<h1>Spanish daily</h1>
+<p id="msg">Tap Install to put Spanish daily on your home screen with this logo.</p>
+<button id="install" class="alt" hidden>Install</button>
+<a class="go" id="open" href="https://claude.ai/artifact/VGJGTRUoCRhW7K9BZPr1Jh">Open the app</a>
+<p style="font-size:14px">No Install button? In Chrome tap the three dots, then Add to home screen, then Install.</p>
+</main>
+<script>
+{
+const APP = "https://claude.ai/artifact/VGJGTRUoCRhW7K9BZPr1Jh";
+const standalone = matchMedia("(display-mode: standalone)").matches || new URLSearchParams(location.search).has("app");
+if (standalone) location.replace(APP);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let ev = null;
+const btn = document.getElementById("install");
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; btn.hidden = false; });
+btn.addEventListener("click", async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; btn.hidden = true; });
+addEventListener("appinstalled", () => { document.getElementById("msg").textContent = "Installed. Open Spanish daily from your home screen."; });
+}
+</script>
+</body>
+</html>
